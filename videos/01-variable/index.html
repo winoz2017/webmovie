@@ -309,9 +309,8 @@ function createFaceTexture() {
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const CY = '#9af7ff', PINK = '#ff6fa3', GREY = '#55648a';
   const EY = 120, MY = 226, EX = 112;
-  function glow(color, blur) { g.shadowColor = color; g.shadowBlur = blur; }
   function eye(x, kind, side) {
-    g.save(); g.strokeStyle = CY; g.fillStyle = CY; g.lineWidth = 22; g.lineCap = 'round'; g.lineJoin = 'round'; glow('#36e3ff', 26);
+    g.save(); g.strokeStyle = CY; g.fillStyle = CY; g.lineWidth = 22; g.lineCap = 'round'; g.lineJoin = 'round';
     g.beginPath();
     if (kind === 'happy') g.arc(x, EY + 26, 44, Math.PI * 1.12, Math.PI * 1.88);
     else if (kind === 'blink') { g.moveTo(x - 40, EY + 8); g.quadraticCurveTo(x, EY + 18, x + 40, EY + 8); }
@@ -322,7 +321,7 @@ function createFaceTexture() {
     }
     else if (kind === 'wink') g.arc(x, EY + 26, 44, Math.PI * 1.12, Math.PI * 1.88);
     else if (kind === 'heart') {
-      g.restore(); g.save(); g.fillStyle = PINK; glow('#ff4f8f', 28);
+      g.restore(); g.save(); g.fillStyle = PINK;
       g.translate(x, EY + 4); g.scale(2.1, 2.1); g.beginPath();
       g.moveTo(0, 14); g.bezierCurveTo(-30, -6, -14, -30, 0, -14); g.bezierCurveTo(14, -30, 30, -6, 0, 14); g.fill();
       g.restore(); return;
@@ -446,7 +445,6 @@ function createRobot() {
   const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .875),
     new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, depthWrite: false, toneMapped: false }));
   mats.push(facePlane.material); face.add(facePlane);
-  const eyeGlow = makeGlowSprite(0x5fe8ff, 1.5); eyeGlow.material.opacity = .22; eyeGlow.position.z = .04; face.add(eyeGlow); mats.push(eyeGlow.material);
 
   // 헤드폰
   const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, .1, 6, 22, Math.PI), blue);
@@ -461,8 +459,8 @@ function createRobot() {
   const shadow = blobShadow(2.6); root.add(shadow); mats.push(shadow.material);
 
   function setOpacity(o) {
-    mats.forEach(m => { const tr = o < 1 || m === shadow.material || m === eyeGlow.material; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
-      m.opacity = (m === eyeGlow.material ? .22 : m === shadow.material ? 1 : 1) * o; m.depthWrite = o > .99; });
+    mats.forEach(m => { const tr = o < 1 || m === shadow.material; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+      m.opacity = o; m.depthWrite = o > .99; });
     root.visible = o > .001;
   }
   return { root, body, head, face, faceTex, armL, armR, chest, setOpacity };
