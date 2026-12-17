@@ -7,7 +7,7 @@
 <meta name="description" content="변수는 값을 담는 상자! 데이터를 기억하는 이름 · 25.8초">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@400;700&family=Noto+Sans+KR:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root { --u: 4px; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -114,10 +114,41 @@
   #ui input { flex: 1; accent-color: #5fd0ff; }
   #ui .time { color: #fff; font: 700 calc(var(--u)*3.2) monospace; min-width: 6em; text-align: right; }
   body.rec #ui, body.rec #start { display: none !important; }
+
+  /* ===== 손그림 스케치북 스타일 ===== */
+  html, body { background: #e9dfc8; }
+  #stage { background: #f4ecd9; box-shadow: 0 10px 40px rgba(60,40,10,.25); }
+  #bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .title { font-family: 'Gaegu', 'Noto Sans KR', cursive; font-weight: 700; color: #2b2118; line-height: 1.0;
+    filter: none; text-shadow: 0 0 calc(var(--u)*1.2) #f4ecd9, 0 0 calc(var(--u)*1.2) #f4ecd9; }
+  .grad-blue, .grad-yellow, .grad-lime, .grad-orange { background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+  .grad-blue { color: #2f6fd6; } .grad-yellow { color: #f08a1c; } .grad-lime { color: #4f9a2a; } .grad-orange { color: #e8641c; }
+  #t-intro .l1 { font-size: calc(var(--u)*13); } #t-intro .l2 { font-size: calc(var(--u)*27); } #t-intro .l3 { font-size: calc(var(--u)*12.5); }
+  #t-concept .l1, #t-concept .l3 { font-size: calc(var(--u)*19); } #t-concept .l2 { font-size: calc(var(--u)*17); }
+  #t-sum .l1, #t-sum .l2, #t-sum .l3 { font-size: calc(var(--u)*18.5); } #t-sum .l4 { font-size: calc(var(--u)*23); }
+  #t-sum .bubble { font-family: 'Gaegu', cursive; font-weight: 700; color: #2b2118; background: #ffd94a;
+    border: calc(var(--u)*.7) solid #2b2118; border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; text-shadow: none; }
+  #t-sum .bubble::after { display: none; }
+  .spark { background: #f08a1c; box-shadow: none; }
+  #code { font-family: 'Gaegu', monospace; font-weight: 700; font-size: calc(var(--u)*11); color: #2b2118;
+    background: #fffdf4; border: calc(var(--u)*.8) solid #2b2118; box-shadow: calc(var(--u)*1) calc(var(--u)*1.2) 0 rgba(43,33,24,.18);
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; }
+  #code .num { color: #e8641c; }
+  #code .caret { background: #2b2118; }
+  #history { font-family: 'Gaegu', cursive; font-weight: 700; color: #2b2118; background: #fffdf4;
+    border: calc(var(--u)*.6) solid #2b2118; border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; }
+  #history .old { color: #8b7c66; } #history .new { color: #e8641c; }
+  #sub span { font-family: 'Gaegu', 'Noto Sans KR', cursive; font-weight: 700; font-size: calc(var(--u)*6.4); color: #2b2118;
+    background: rgba(255,253,244,.92); border: calc(var(--u)*.5) solid #2b2118;
+    border-radius: 255px 15px 225px 15px/15px 225px 15px 255px; }
+  #flash { background: #fff8e6; }
+  #start { background: rgba(244,236,217,.55); color: #2b2118; font-family: 'Gaegu', cursive; font-weight: 700; font-size: calc(var(--u)*8); }
+  #start .btn { background: #f08a1c; border: calc(var(--u)*.8) solid #2b2118; box-shadow: calc(var(--u)*1) calc(var(--u)*1.2) 0 rgba(43,33,24,.25); }
 </style>
 </head>
 <body>
 <div id="stage">
+  <canvas id="bg"></canvas>
   <canvas id="gl"></canvas>
 
   <div class="layer" id="overlay">
@@ -141,8 +172,8 @@
     <!-- ④ 예시와 값 변경 -->
     <div id="code"><span id="codeText"></span><span class="caret" id="caret"></span></div>
     <svg id="arrow" viewBox="0 0 100 100"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a8f3ff"/><stop offset="1" stop-color="#2fb5ff"/></linearGradient></defs>
-      <path d="M38 6 H62 V52 H84 L50 92 L16 52 H38 Z" fill="url(#ag)" stroke="#1b2a80" stroke-width="5" stroke-linejoin="round"/></svg>
+      <stop offset="0" stop-color="#ffb35c"/><stop offset="1" stop-color="#f08a1c"/></linearGradient></defs>
+      <path d="M38 6 H62 V52 H84 L50 92 L16 52 H38 Z" fill="url(#ag)" stroke="#2b2118" stroke-width="5" stroke-linejoin="round"/></svg>
     <div id="history"><span class="old">15</span> → <span class="new">16</span></div>
     <div class="spark" id="sp4" style="right:10%;top:33%;transform:rotate(40deg)" data-in="18.3" data-out="20.2"></div>
     <div class="spark" id="sp5" style="right:6%;top:38%;transform:rotate(75deg)" data-in="18.4" data-out="20.2"></div>
@@ -157,7 +188,7 @@
       <span class="pop l4" data-in="23.35" data-out="99">이름!</span>
     </div>
     <svg id="swoosh" viewBox="0 0 200 20" preserveAspectRatio="none">
-      <path id="swooshPath" d="M6 14 Q 100 2 194 8" fill="none" stroke="#ffd23c" stroke-width="7" stroke-linecap="round"/></svg>
+      <path id="swooshPath" d="M6 14 Q 100 2 194 8" fill="none" stroke="#e8641c" stroke-width="7" stroke-linecap="round"/></svg>
 
     <div id="sub"><span id="subText"></span></div>
     <div id="flash"></div>
@@ -228,7 +259,7 @@ renderer.toneMappingExposure = 1.05;
 renderer.setClearColor(0x000000, 0);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x14124f, 12, 30);
+scene.fog = null;
 const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.1, 100);
 
 function resize() {
@@ -238,42 +269,18 @@ function resize() {
   stage.style.width = w + 'px'; stage.style.height = h + 'px';
   document.documentElement.style.setProperty('--u', (w / 100) + 'px');
   renderer.setPixelRatio(REC ? 1 : Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(w, h, false);
+  renderer.setSize(w, h, false); resizeBg(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 
 // ---------- 조명 ----------
-scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a1f70, .95));
-const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(3, 6, 8); scene.add(key);
-const rim = new THREE.DirectionalLight(0x6fd8ff, 2.4); rim.position.set(-5, 4, -6); scene.add(rim);
-const rim2 = new THREE.DirectionalLight(0xb08cff, 1.4); rim2.position.set(6, 2, -4); scene.add(rim2);
+scene.add(new THREE.HemisphereLight(0xfff4dc, 0xb9a77e, 1.35));
+const key = new THREE.DirectionalLight(0xfff1d6, 2.2); key.position.set(4, 6, 8); scene.add(key);   // 오른쪽 위 해 쪽에서
+const rim = new THREE.DirectionalLight(0xffffff, 1.2); rim.position.set(-5, 4, -6); scene.add(rim);
 
 // ---------- 공간 (사이버 룸) ----------
 const flat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .55, metalness: .05, ...extra });
-
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x17145a, roughness: .35, metalness: .3 }));
-floor.rotation.x = -Math.PI / 2; scene.add(floor);
-const grid = new THREE.GridHelper(60, 48, 0x7a5cff, 0x4a37c0);
-grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
-
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color: 0x17166a, roughness: .8 }));
-wall.position.set(0, 12, -12); scene.add(wall);
-// 벽 패널
-for (let i = -3; i <= 3; i++) for (let j = 0; j < 3; j++) {
-  const p = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, .2), new THREE.MeshStandardMaterial({ color: 0x1f1f80, roughness: .6, emissive: 0x0b0b3e }));
-  p.position.set(i * 3.8, 2 + j * 3.2, -11.8); scene.add(p);
-}
-// 천장 조명 (파란 패널 + 노란 스팟)
-const ceilMat = new THREE.MeshBasicMaterial({ color: 0x6fc3ff, fog: false });
-[[-2.2, 8.6, -3], [2.6, 8.4, -6], [-4, 8, -9], [4.5, 8.8, -1.5]].forEach(([x, y, z]) => {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .5), ceilMat); m.position.set(x, y, z); m.rotation.x = Math.PI / 2; scene.add(m);
-});
-const spotMat = new THREE.MeshBasicMaterial({ color: 0xffe08a, fog: false });
-[[3.6, 7.7, -2], [-5, 7.5, -7]].forEach(([x, y, z]) => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 12, 8), spotMat); m.position.set(x, y, z); scene.add(m);
-  const halo = makeGlowSprite(0xffd36b, 1.4); halo.position.copy(m.position); scene.add(halo);
-});
 
 function radialTexture(inner = 'rgba(255,255,255,1)', outer = 'rgba(255,255,255,0)') {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -288,16 +295,11 @@ function makeGlowSprite(color, size) {
 }
 function blobShadow(size) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({
-    map: radialTexture('rgba(5,5,40,.65)', 'rgba(5,5,40,0)'), transparent: true, depthWrite: false }));
+    map: radialTexture('rgba(70,50,25,.45)', 'rgba(70,50,25,0)'), transparent: true, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.position.y = .02; return m;
 }
 
-// 떠다니는 입자
-const dust = new THREE.Points(
-  new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(
-    Array.from({ length: 240 * 3 }, (_, i) => i % 3 === 0 ? (Math.random() - .5) * 16 : i % 3 === 1 ? Math.random() * 10 : -Math.random() * 10 + 2), 3)),
-  new THREE.PointsMaterial({ color: 0x9fd8ff, size: .05, transparent: true, opacity: .7, depthWrite: false }));
-scene.add(dust);
+
 
 
 // ---------- 표정 (눈 + 입 + 볼터치) : 캐릭터 시트의 표정·말하는 입 모양 ----------
@@ -708,8 +710,8 @@ const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
 function cameraAt(t) {
   // [시간, 위치, 시선]
   const keys = [
-    [0, [0, 3.2, 13.5], [0, 3.3, 0]],
-    [5.6, [0, 3.3, 11.2], [0, 3.4, 0]],
+    [0, [0, 2.6, 13.5], [0, 2.3, 0]],
+    [5.6, [0, 2.7, 11.2], [0, 2.4, 0]],
     [7.0, [0, 3.0, 9.5], [0, 3.0, -1]],
     [7.4, [0, 3.6, 10.2], [0, 2.35, 0]],
     [12.5, [.6, 3.3, 9.2], [0, 2.2, 0]],
@@ -737,7 +739,7 @@ function updateRobot(t) {
     robot.root.position.set(0, y, z);
   } else if (t >= S.sum) {
     const inP = easeOut(seg(t, 20.5, 21.3));
-    vis = 1; sc = .5; y = lerp(-2.8, .75, inP);
+    vis = 1; sc = .5; y = lerp(-2.8, .82, inP);
     robot.root.position.set(0, y, 2.3);
   }
   robot.setOpacity(vis);
@@ -831,10 +833,208 @@ function updateAgeBox(t) {
   a.burst.material.opacity = pulse; a.burst.scale.setScalar(2 + pulse * 2.5);
 }
 
-function updateWorld(t) {
-  dust.rotation.y = t * .03;
-  dust.position.y = Math.sin(t * .5) * .2;
+function updateWorld(t) { drawSketchbook(t); }
+
+// ---------- 손그림 스케치북 배경 (종이 · 수채 언덕 · 웃는 해 · 구름 · 새) ----------
+// 1080×1920 좌표로 그리고, 초당 8번 선이 살짝 흔들리는 "보일링" 효과로 손그림 애니메이션 느낌을 낸다.
+const bgCanvas = document.getElementById('bg'), bg = bgCanvas.getContext('2d');
+const BW = 1080, BH = 1920, INK = '#2b2118';
+const rnd = (a, b) => { const x = Math.sin(a * 91.17 + b * 47.73 + 13.1) * 43758.5453; return x - Math.floor(x); };
+const paper = (() => {
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH; const g = c.getContext('2d');
+  g.fillStyle = '#f4ecd9'; g.fillRect(0, 0, BW, BH);
+  for (let i = 0; i < 260; i++) {           // 얼룩
+    const x = rnd(i, 1) * BW, y = rnd(i, 2) * BH, r = 40 + rnd(i, 3) * 160;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    const tone = rnd(i, 4) > .5 ? '255,250,238' : '226,212,182';
+    gr.addColorStop(0, `rgba(${tone},.22)`); gr.addColorStop(1, `rgba(${tone},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const img = g.getImageData(0, 0, BW, BH), d = img.data;   // 종이 결
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * 22; d[i] += n; d[i + 1] += n; d[i + 2] += n * .9; }
+  g.putImageData(img, 0, 0);
+  g.globalAlpha = .06; g.strokeStyle = '#8a7350'; g.lineWidth = 1;   // 섬유
+  for (let i = 0; i < 900; i++) { const x = rnd(i, 7) * BW, y = rnd(i, 8) * BH, a = rnd(i, 9) * 6.28, l = 6 + rnd(i, 10) * 18;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  g.globalAlpha = 1;
+  const v = g.createRadialGradient(BW / 2, BH * .45, BH * .35, BW / 2, BH * .5, BH * .8);   // 비네팅
+  v.addColorStop(0, 'rgba(120,90,50,0)'); v.addColorStop(1, 'rgba(120,90,50,.22)'); g.fillStyle = v; g.fillRect(0, 0, BW, BH);
+  return c;
+})();
+// 언덕 수채 질감 (한 번만 만들어 둠)
+const HILL = { cx: 540, cy: 1480 + 1500, rx: 1250, ry: 1500 };
+const hillWash = (() => {
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH; const g = c.getContext('2d');
+  g.beginPath(); g.ellipse(HILL.cx, HILL.cy, HILL.rx, HILL.ry, 0, 0, Math.PI * 2); g.clip();
+  g.fillStyle = '#b7cf95'; g.fillRect(0, 1300, BW, 700);
+  for (let i = 0; i < 70; i++) {
+    const x = rnd(i, 21) * BW, y = 1450 + rnd(i, 22) * 480, r = 60 + rnd(i, 23) * 200;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r), col = rnd(i, 24) > .5 ? '128,165,92' : '200,220,160';
+    gr.addColorStop(0, `rgba(${col},.45)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.globalAlpha = .25; g.strokeStyle = '#6f8f4f'; g.lineWidth = 3;   // 붓 자국
+  for (let i = 0; i < 40; i++) { const x = rnd(i, 31) * BW, y = 1500 + rnd(i, 32) * 400;
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 60, y - 14, x + 140 + rnd(i, 33) * 80, y + 4); g.stroke(); }
+  return c;
+})();
+const sunWash = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 480; const g = c.getContext('2d');
+  g.beginPath(); g.arc(240, 240, 200, 0, Math.PI * 2); g.clip();
+  g.fillStyle = '#f7cf4f'; g.fillRect(0, 0, 480, 480);
+  for (let i = 0; i < 40; i++) { const x = rnd(i, 41) * 480, y = rnd(i, 42) * 480, r = 30 + rnd(i, 43) * 110;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r), col = rnd(i, 44) > .45 ? '240,160,40' : '255,236,140';
+    gr.addColorStop(0, `rgba(${col},.5)`); gr.addColorStop(1, `rgba(${col},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  return c;
+})();
+
+function wobblyPath(pts, boil, amp = 2.2) {   // 점들을 손떨림 있게 잇는 곡선
+  bg.beginPath();
+  pts.forEach(([x, y], i) => {
+    const jx = (rnd(i + boil * 7, x * .01) - .5) * amp * 2, jy = (rnd(i + boil * 5, y * .01 + 3) - .5) * amp * 2;
+    i ? bg.lineTo(x + jx, y + jy) : bg.moveTo(x + jx, y + jy);
+  });
 }
+function inkStroke(w = 5) { bg.strokeStyle = INK; bg.lineWidth = w; bg.lineCap = 'round'; bg.lineJoin = 'round'; bg.stroke(); }
+function cloud(x, y, s, boil) {
+  // 왼쪽부터 둥근 혹을 이어 그리는 낙서 구름 (바닥은 평평)
+  const bumps = [[.5, .25], [.75, .5], [.9, .62], [.7, .42], [.45, .2]];   // [지름, 높이]
+  const total = bumps.reduce((a, b) => a + b[0], 0), pts = [];
+  let x0 = x - total * s / 2;
+  bumps.forEach(([d, h]) => {
+    const r = d * s / 2, cx = x0 + r;
+    for (let a = Math.PI; a <= Math.PI * 2 + .01; a += .2) pts.push([cx + Math.cos(a) * r, y - h * s * .35 + Math.sin(a) * r * .85]);
+    x0 += d * s;
+  });
+  pts.push([x + total * s / 2, y + .05 * s], [x - total * s / 2, y + .05 * s], pts[0]);
+  wobblyPath(pts, boil, 1.4); bg.fillStyle = 'rgba(255,253,246,.7)'; bg.fill(); inkStroke(4.5);
+}
+function bird(x, y, s, flap, boil) {
+  const up = flap ? -.55 : .15;
+  wobblyPath([[x - s, y + up * s], [x - s * .45, y - .1 * s], [x, y + .25 * s], [x + s * .45, y - .1 * s], [x + s, y + up * s]], boil, 1);
+  inkStroke(3.5);
+}
+function drawSketchbook(t) {
+  const boil = Math.floor(t * 8);
+  bg.setTransform(bgCanvas.width / BW, 0, 0, bgCanvas.height / BH, 0, 0);
+  bg.drawImage(paper, 0, 0);
+
+  // 해 (오른쪽 위, 반쯤 걸친 웃는 해)
+  const sx = 1000, sy = 270, sr = 160;
+  bg.save(); bg.translate(sx, sy);
+  for (let i = 0; i < 14; i++) {      // 크레용 햇살
+    const a = i / 14 * Math.PI * 2 + t * .15, l = 60 + rnd(i, boil) * 18, r0 = sr + 28;
+    bg.beginPath(); bg.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); bg.lineTo(Math.cos(a) * (r0 + l), Math.sin(a) * (r0 + l));
+    bg.strokeStyle = i % 2 ? '#f5b83a' : '#f7d25a'; bg.lineWidth = 11; bg.lineCap = 'round'; bg.stroke();
+  }
+  bg.drawImage(sunWash, -192, -192, 384, 384);
+  const sp = []; for (let a = 0; a <= Math.PI * 2 + .1; a += .18) sp.push([Math.cos(a) * sr, Math.sin(a) * sr]);
+  wobblyPath(sp, boil, 2.4); inkStroke(6);
+  // 해 얼굴 (가끔 눈을 감음)
+  const blink = (t % 4) < .15;
+  bg.fillStyle = INK;
+  [-55, 15].forEach(ex => { bg.beginPath(); blink ? bg.rect(ex - 9, -18, 18, 4) : bg.ellipse(ex, -15, 7, 12, 0, 0, Math.PI * 2); bg.fill(); });
+  bg.beginPath(); bg.arc(-20, 18, 26, .25 * Math.PI, .75 * Math.PI); inkStroke(5);
+  bg.restore();
+
+  // 구름 (천천히 흘러감)
+  [[.0, 110, 70], [.45, 250, 55], [.8, 880, 60]].forEach(([o, y, s], i) => {
+    const x = ((o + t * (.012 + i * .004)) % 1.3) * (BW + 400) - 200;
+    cloud(BW - x, y + Math.sin(t * .8 + i) * 6, s, boil + i);
+  });
+  // 새 (날갯짓)
+  [[.2, 300, 22], [.3, 340, 16], [.6, 520, 18]].forEach(([o, y, s], i) => {
+    const x = ((o + t * .03) % 1.2) * (BW + 200) - 100;
+    bird(x, y + Math.sin(t * 2 + i) * 10, s, Math.floor(t * 5 + i) % 2 === 0, boil + i);
+  });
+
+  // 언덕 (수채 + 잉크 윤곽 + 풀/꽃 낙서)
+  bg.drawImage(hillWash, 0, 0);
+  const hp = []; for (let x = -40; x <= BW + 40; x += 30) { const dx = (x - HILL.cx) / HILL.rx; hp.push([x, HILL.cy - HILL.ry * Math.sqrt(Math.max(0, 1 - dx * dx))]); }
+  wobblyPath(hp, boil, 2); inkStroke(6);
+  const hillY = x => { const dx = (x - HILL.cx) / HILL.rx; return HILL.cy - HILL.ry * Math.sqrt(Math.max(0, 1 - dx * dx)); };
+  [90, 230, 830, 980].forEach((x, i) => {                 // 풀 포기
+    const y = hillY(x) + 4; wobblyPath([[x - 14, y], [x - 8, y - 22]], boil + i, 1); inkStroke(3.5);
+    wobblyPath([[x, y], [x + 2, y - 30]], boil + i, 1); inkStroke(3.5); wobblyPath([[x + 12, y], [x + 16, y - 20]], boil + i, 1); inkStroke(3.5);
+  });
+  [[150, 70], [920, 60], [320, 110]].forEach(([x, dy], i) => {      // 작은 꽃
+    const y = hillY(x) + dy, sway = Math.sin(t * 2 + i) * 4;
+    wobblyPath([[x, y + 30], [x + sway, y]], boil + i, 1); inkStroke(3);
+    bg.fillStyle = ['#f08aa0', '#f7c948', '#9cc4f0'][i];
+    for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 + t * .5; bg.beginPath(); bg.arc(x + sway + Math.cos(a) * 11, y + Math.sin(a) * 11, 8, 0, Math.PI * 2); bg.fill(); }
+    bg.fillStyle = '#fff3c4'; bg.beginPath(); bg.arc(x + sway, y, 6, 0, Math.PI * 2); bg.fill();
+  });
+}
+function resizeBg(w, h) { const pr = Math.min(window.devicePixelRatio, 2); bgCanvas.width = Math.round(w * pr); bgCanvas.height = Math.round(h * pr); }
+
+// ---------- 효과음 (Web Audio 합성, 화면 사건에 맞춰 예약) ----------
+const SFX = (() => {
+  let ctx = null, bus = null, noise = null;
+  const ensure = () => {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)();
+      noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (ctx.state === 'suspended') ctx.resume();
+  };
+  const env = (g, when, a, peak, dur) => { g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(peak, when + a); g.gain.exponentialRampToValueAtTime(0.0001, when + dur); };
+  const osc = (type, when, f0, f1, dur, peak, a = .005) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, when); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, when + dur);
+    env(g, when, a, peak, dur); o.connect(g).connect(bus); o.start(when); o.stop(when + dur + .05);
+  };
+  const noiseHit = (when, dur, peak, type, f0, f1, q = 1) => {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = noise; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, when); f.frequency.exponentialRampToValueAtTime(f1, when + dur);
+    env(g, when, Math.min(.05, dur / 3), peak, dur); s.connect(f).connect(g).connect(bus); s.start(when); s.stop(when + dur + .05);
+  };
+  const S = {
+    pop: (w, p = 1) => osc('sine', w, 520 * p, 180 * p, .14, .35),
+    blip: (w, p = 1) => { osc('triangle', w, 880 * p, 880 * p, .1, .16); osc('sine', w + .02, 1320 * p, 1320 * p, .08, .06); },
+    ding: (w, f = 1046) => { osc('sine', w, f, f, 1.2, .22); osc('sine', w, f * 2.01, f * 2.01, .7, .07); osc('sine', w, f * 3.02, f * 3.02, .35, .03); },
+    chime: (w) => [784, 988, 1175, 1568].forEach((f, i) => S.ding(w + i * .07, f)),
+    whoosh: (w, d = .5) => noiseHit(w, d, .22, 'bandpass', 300, 2400, 1.2),
+    thump: (w) => { osc('sine', w, 140, 48, .25, .5); noiseHit(w, .08, .1, 'lowpass', 900, 200); },
+    click: (w) => noiseHit(w, .03, .12, 'highpass', 2500, 3000),
+    plop: (w) => osc('sine', w, 300, 900, .09, .3),
+    boing: (w) => { const o = ctx.createOscillator(), l = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(220, w); o.frequency.exponentialRampToValueAtTime(420, w + .35);
+      l.frequency.value = 18; lg.gain.value = 40; l.connect(lg).connect(o.frequency); env(g, w, .01, .2, .4);
+      o.connect(g).connect(bus); o.start(w); l.start(w); o.stop(w + .45); l.stop(w + .45); },
+    slide: (w, d = .9) => osc('triangle', w, 1400, 300, d, .1, .05),
+    scribble: (w, d = .6) => { for (let i = 0; i < 6; i++) noiseHit(w + i * d / 6, d / 7, .09, 'bandpass', 2600, 3800, 4); },
+    sparkle: (w) => [1568, 2093, 2637].forEach((f, i) => osc('sine', w + i * .05, f, f, .25, .06)),
+  };
+  // 배경 음악: 부드러운 펜타토닉 플럭 (음성 아래 작게)
+  const melody = [523, 659, 784, 659, 587, 784, 880, 784, 523, 659, 784, 1046, 880, 784, 659, 587];
+  const bass = [131, 131, 175, 196];
+  function pluck(w, f, v) { osc('triangle', w, f, f, .45, v); osc('sine', w, f * 2, f * 2, .2, v * .3); }
+
+  // 화면 사건 표 [시간, 소리]
+  const EVENTS = [
+    [0.0, 'pop'], [0.35, 'blip', 1], [0.75, 'blip', 1.25], [0.1, 'sparkle'], [1.0, 'boing'], [1.4, 'ding', 1568], [1.6, 'boing'], [2.6, 'blip', 1.5],
+    [4.9, 'ding', 1318], [5.82, 'whoosh', .8], [7.2, 'thump'], [7.25, 'blip', 1], [7.9, 'blip', 1.25], [8.1, 'chime'], [9.3, 'blip', 1.5],
+    [9.5, 'slide', 1.0], [10.55, 'plop'], [12.4, 'whoosh', .5],
+    ...[13.0, 13.11, 13.22, 13.33, 13.44, 13.55, 13.66, 13.77].map(x => [x, 'click']),
+    [13.45, 'thump'], [13.95, 'pop', 1.4], [14.1, 'slide', .5], [14.6, 'plop'], [14.85, 'ding', 1046],
+    [17.5, 'click'], [17.62, 'click'], [17.55, 'pop', 1.4], [17.7, 'boing'], [17.85, 'click'], [18.0, 'click'], [18.0, 'slide', .45], [18.45, 'plop'], [18.65, 'ding', 1318], [18.5, 'sparkle'],
+    [20.0, 'whoosh', .4], [20.4, 'whoosh', .6], [20.45, 'pop', 1.2], [20.6, 'sparkle'], [20.85, 'blip', 1], [21.5, 'blip', 1.12], [22.2, 'blip', 1.25], [23.35, 'blip', 1.5],
+    [21.25, 'boing'], [21.67, 'boing'], [22.1, 'boing'], [22.9, 'ding', 1175], [23.7, 'scribble', .6], [24.65, 'chime'],
+  ];
+  let playingFrom = null;
+  return {
+    start(t0) {
+      ensure(); this.stop();
+      bus = ctx.createGain(); bus.gain.value = .9; bus.connect(ctx.destination);
+      const now = ctx.currentTime + .03;
+      EVENTS.forEach(([t, name, arg]) => { if (t >= t0) S[name](now + t - t0, arg); });
+      const beat = 60 / 112 / 2;             // 8분음표
+      for (let i = Math.ceil(t0 / beat); i * beat < DURATION; i++) {
+        const w = now + i * beat - t0, v = .035 + (i % 4 === 0 ? .012 : 0);
+        if (i % 2 === 0) pluck(w, melody[(i / 2) % melody.length], v);
+        if (i % 8 === 0) osc('sine', w, bass[(i / 8) % 4], bass[(i / 8) % 4], 1.6, .07, .02);
+      }
+      playingFrom = t0;
+    },
+    stop() { if (bus) { const b = bus; b.gain.setTargetAtTime(0, ctx.currentTime, .02); setTimeout(() => b.disconnect(), 200); bus = null; } playingFrom = null; },
+  };
+})();
 
 // ---------- 메인 루프 ----------
 function render(t) {
@@ -856,12 +1056,13 @@ let playing = false, clock = 0, last = performance.now();
 
 function setPlaying(p) {
   playing = p; playBtn.textContent = p ? '⏸' : '▶';
-  if (p) { if (clock >= DURATION) seekTo(0); if (clock < S.end) audio.play().catch(() => {}); }
-  else audio.pause();
+  if (p) { if (clock >= DURATION) seekTo(0); if (clock < S.end) audio.play().catch(() => {}); SFX.start(clock); }
+  else { audio.pause(); SFX.stop(); }
 }
 function seekTo(t) {
   clock = clamp(t, 0, DURATION);
   if (clock < S.end) audio.currentTime = clock;
+  if (playing) SFX.start(clock);
   render(clock);
 }
 
