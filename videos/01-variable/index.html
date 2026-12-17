@@ -528,16 +528,29 @@ function createRobot() {   // (변수 이름은 그대로, 캐릭터만 교체)
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex, transparent: true, depthWrite: false, toneMapped: false }));
   icon.position.set(1.0, 1.0, .3); head.add(icon); mats.push(icon.material);
 
+  // 잉크 외곽선 (뒤집은 껍데기 방식): 노멀 방향으로 살짝 부풀린 검은 뒷면, 초당 8번 두께가 흔들림
+  const outlineBoil = { value: 0 };
+  const ink = new THREE.MeshBasicMaterial({ color: 0x2b2118, side: THREE.BackSide });
+  ink.onBeforeCompile = sh => {
+    sh.uniforms.uBoil = outlineBoil;
+    sh.vertexShader = 'uniform float uBoil;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n  transformed += normalize(normal) * 0.024 * (1.0 + 0.4 * sin(dot(position, vec3(11.3, 7.1, 5.7)) + uBoil));');
+  };
+  mats.push(ink);
+  const targets = []; head.traverse(o => { if (o.isMesh && [skin, purple, whiteM].includes(o.material)) targets.push(o); });
+  targets.forEach(o => o.add(new THREE.Mesh(o.geometry, ink)));
+
   const shadow = blobShadow(3.0); root.add(shadow); mats.push(shadow.material);
   const alwaysT = new Set([shadow.material, facePlane.material, icon.material, ringMat, ringGlow.material]);
   function setOpacity(o) {
-    mats.forEach(m => { const tr = o < 1 || alwaysT.has(m);
+    mats.forEach(m => { if (m === ink) { m.visible = o > .98; return; }
+      const tr = o < 1 || alwaysT.has(m);
       if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
       m.opacity = m === ringMat ? .85 * o : m === ringGlow.material ? .35 * o : o;
       m.depthWrite = o > .99 && !alwaysT.has(m); });
     root.visible = o > .001;
   }
-  return { root, body, head, tuft, face, faceTex, icon, iconTex, SC, setOpacity };
+  return { root, body, head, tuft, face, faceTex, icon, iconTex, SC, setOpacity, outlineBoil };
 }
 
 const robot = createRobot();
@@ -762,6 +775,7 @@ function updateRobot(t) {
   // 표정 + 입 모양 + 감정 아이콘
   const [eyes, mouthShape, icon, iconScale] = faceAt(t);
   robot.faceTex.set(eyes, mouthShape);
+  robot.outlineBoil.value = Math.floor(t * 8) * 1.7;
   if (icon) robot.iconTex.set(icon);
   robot.icon.visible = iconScale > .01;
   robot.icon.scale.setScalar(.62 * iconScale * (1 + Math.sin(t * 5) * .04));
