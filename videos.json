@@ -7,6 +7,14 @@
       "path": "videos/01-variable/",
       "poster": "videos/01-variable/poster.png",
       "download": "dist/01-variable.html"
+    },
+    {
+      "slug": "02-data-types",
+      "title": "Python 교육 쇼츠 ② 변수의 데이터(자료형) 편",
+      "description": "정수·실수·문자열·불 — 변수에 담기는 데이터의 4가지 종류 · 37.6초",
+      "path": "videos/02-data-types/",
+      "poster": "videos/02-data-types/poster.png",
+      "download": "dist/02-data-types.html"
     }
   ]
 }
