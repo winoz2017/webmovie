@@ -502,14 +502,10 @@ function createOpenBox() {
   const walls = [
     [W, H, T, 0, H / 2, D / 2], [W, H, T, 0, H / 2, -D / 2], [T, H, D, W / 2, H / 2, 0], [T, H, D, -W / 2, H / 2, 0]];
   walls.forEach(([w, h, d, x, y, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), purple); m.position.set(x, y, z); g.add(m); });
-  // 뚜껑 날개 (위쪽 모서리 피벗)
-  const flaps = [];
-  [[0, D / 2, W, D * .5, 0], [0, -D / 2, W, D * .5, Math.PI], [W / 2, 0, D, W * .45, Math.PI / 2], [-W / 2, 0, D, W * .45, -Math.PI / 2]]
-    .forEach(([x, z, len, depth, ry]) => {
-      const pivot = new THREE.Group(); pivot.position.set(x, H, z); pivot.rotation.y = ry;
-      const flap = new THREE.Mesh(new THREE.BoxGeometry(len, T, depth), purple); flap.position.z = -depth / 2; pivot.add(flap);
-      g.add(pivot); flaps.push(pivot);
-    });
+  // 뚜껑 없는 열린 상자: 위쪽 테두리만
+  const rimMat = flat(0x8f82ff, { roughness: .4, emissive: 0x2a1f88 });
+  [[W + .16, .12, .16, 0, D / 2], [W + .16, .12, .16, 0, -D / 2], [.16, .12, D, W / 2, 0], [.16, .12, D, -W / 2, 0]]
+    .forEach(([w, h, d, x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rimMat); m.position.set(x, H, z); g.add(m); });
   // { } 로고
   const logo = textPlane('{ }', 1.05, { w: 512, h: 256, font: '900 200px "Noto Sans KR", monospace', color: '#ffffff', stroke: '#3a2aa8', strokeW: 22 });
   logo.position.set(0, H * .5, D / 2 + .05); g.add(logo);
@@ -531,7 +527,7 @@ function createOpenBox() {
   const stickW = new THREE.Mesh(new THREE.BoxGeometry(.22, 1.2, .22), flat(0xffffff, { emissive: 0x555566 }));
   g.add(stickY, stickW);
   const shadow = blobShadow(4); g.add(shadow);
-  return { g, flaps, glowTop, halo, light, rays, stickY, stickW, H };
+  return { g, glowTop, halo, light, rays, stickY, stickW, H };
 }
 const openBox = createOpenBox(); scene.add(openBox.g);
 
@@ -707,9 +703,6 @@ function updateOpenBox(t) {
   b.g.scale.setScalar(Math.max(.001, s));
   b.g.position.set(0, Math.sin(t * 2) * .06 + (1 - inP) * 2, 0);
   b.g.rotation.y = -.45 + Math.sin(t * .8) * .18 + outP * 2;
-  const open = easeOut(seg(t, 7.8, 8.6));
-  b.flaps.forEach((f, i) => { f.children[0].rotation.x = 0; f.rotation.x = 0; f.children[0].position.y = 0;
-    f.rotation.set(0, f.rotation.y, 0); f.rotateX(open * (2.05 + (i % 2) * .15)); });
   const glow = easeOut(seg(t, 8.1, 8.9)) * (.85 + Math.sin(t * 5) * .15);
   b.glowTop.material.opacity = glow; b.halo.material.opacity = glow * .9; b.light.intensity = glow * 14;
   b.rays.rotation.y = t * .4;
