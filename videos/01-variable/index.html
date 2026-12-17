@@ -18,7 +18,7 @@
   /* ---------- 9:16 stage ---------- */
   #stage { position: relative; overflow: hidden; width: 360px; height: 640px;
     background:
-      radial-gradient(120% 60% at 50% 8%, #4d57f0 0%, #3134c4 35%, #1f1d86 70%, #17145e 100%); }
+      radial-gradient(120% 60% at 50% 8%, #2a2f9a 0%, #1b1c72 35%, #110f4a 70%, #0a0830 100%); }
   #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .layer { position: absolute; inset: 0; pointer-events: none; }
 
@@ -146,7 +146,7 @@
     <div id="history"><span class="old">15</span> → <span class="new">16</span></div>
     <div class="spark" id="sp4" style="right:10%;top:33%;transform:rotate(40deg)" data-in="18.3" data-out="20.2"></div>
     <div class="spark" id="sp5" style="right:6%;top:38%;transform:rotate(75deg)" data-in="18.4" data-out="20.2"></div>
-    <div class="spark" id="sp6" style="left:10%;top:34%;transform:rotate(-40deg)" data-in="18.5" data-out="20.2"></div>
+    <div class="spark" id="sp6" style="left:7%;top:29%;transform:rotate(-40deg)" data-in="18.5" data-out="20.2"></div>
 
     <!-- ⑤ 정리 -->
     <div class="title" id="t-sum">
@@ -228,7 +228,7 @@ renderer.toneMappingExposure = 1.05;
 renderer.setClearColor(0x000000, 0);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x2a2796, 14, 34);
+scene.fog = new THREE.Fog(0x14124f, 12, 30);
 const camera = new THREE.PerspectiveCamera(38, 9 / 16, 0.1, 100);
 
 function resize() {
@@ -244,7 +244,7 @@ function resize() {
 window.addEventListener('resize', resize);
 
 // ---------- 조명 ----------
-scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x3b2a9a, 1.15));
+scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a1f70, .95));
 const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(3, 6, 8); scene.add(key);
 const rim = new THREE.DirectionalLight(0x6fd8ff, 2.4); rim.position.set(-5, 4, -6); scene.add(rim);
 const rim2 = new THREE.DirectionalLight(0xb08cff, 1.4); rim2.position.set(6, 2, -4); scene.add(rim2);
@@ -252,16 +252,16 @@ const rim2 = new THREE.DirectionalLight(0xb08cff, 1.4); rim2.position.set(6, 2, 
 // ---------- 공간 (사이버 룸) ----------
 const flat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: .55, metalness: .05, ...extra });
 
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x2b2490, roughness: .35, metalness: .3 }));
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: 0x17145a, roughness: .35, metalness: .3 }));
 floor.rotation.x = -Math.PI / 2; scene.add(floor);
-const grid = new THREE.GridHelper(60, 48, 0x9d7bff, 0x6a52ff);
+const grid = new THREE.GridHelper(60, 48, 0x7a5cff, 0x4a37c0);
 grid.position.y = 0.01; grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
 
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color: 0x2c2aa8, roughness: .8 }));
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color: 0x17166a, roughness: .8 }));
 wall.position.set(0, 12, -12); scene.add(wall);
 // 벽 패널
 for (let i = -3; i <= 3; i++) for (let j = 0; j < 3; j++) {
-  const p = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, .2), new THREE.MeshStandardMaterial({ color: 0x3434b8, roughness: .6, emissive: 0x16166a }));
+  const p = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, .2), new THREE.MeshStandardMaterial({ color: 0x1f1f80, roughness: .6, emissive: 0x0b0b3e }));
   p.position.set(i * 3.8, 2 + j * 3.2, -11.8); scene.add(p);
 }
 // 천장 조명 (파란 패널 + 노란 스팟)
@@ -298,6 +298,94 @@ const dust = new THREE.Points(
     Array.from({ length: 240 * 3 }, (_, i) => i % 3 === 0 ? (Math.random() - .5) * 16 : i % 3 === 1 ? Math.random() * 10 : -Math.random() * 10 + 2), 3)),
   new THREE.PointsMaterial({ color: 0x9fd8ff, size: .05, transparent: true, opacity: .7, depthWrite: false }));
 scene.add(dust);
+
+
+// ---------- 표정 (눈 + 입 모양) : 캐릭터 시트의 입 모양 변형 10종 ----------
+// eyes : happy ^^ | blink | excited >< | wink | think ~~ | heart
+// mouth: smile(닫힌 입) | grin(열린 웃음) | talkMid(중간) | talkBig(큰 입) | o(놀람) | smallO(궁금) | flat(생각 중)
+function createFaceTexture() {
+  const W = 512, H = 320, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const CY = '#9af7ff', PINK = '#ff6fa3', GREY = '#55648a';
+  const EY = 120, MY = 226, EX = 112;
+  function glow(color, blur) { g.shadowColor = color; g.shadowBlur = blur; }
+  function eye(x, kind, side) {
+    g.save(); g.strokeStyle = CY; g.fillStyle = CY; g.lineWidth = 22; g.lineCap = 'round'; g.lineJoin = 'round'; glow('#36e3ff', 26);
+    g.beginPath();
+    if (kind === 'happy') g.arc(x, EY + 26, 44, Math.PI * 1.12, Math.PI * 1.88);
+    else if (kind === 'blink') { g.moveTo(x - 40, EY + 8); g.quadraticCurveTo(x, EY + 18, x + 40, EY + 8); }
+    else if (kind === 'think') { g.moveTo(x - 40, EY + 6); g.bezierCurveTo(x - 15, EY - 14, x + 15, EY + 22, x + 40, EY + 2); }
+    else if (kind === 'excited' || (kind === 'wink' && side > 0)) {
+      const d = side < 0 ? 1 : -1;                       // 왼쪽 > , 오른쪽 <
+      g.moveTo(x - 30 * d, EY - 30); g.lineTo(x + 28 * d, EY); g.lineTo(x - 30 * d, EY + 30);
+    }
+    else if (kind === 'wink') g.arc(x, EY + 26, 44, Math.PI * 1.12, Math.PI * 1.88);
+    else if (kind === 'heart') {
+      g.restore(); g.save(); g.fillStyle = PINK; glow('#ff4f8f', 28);
+      g.translate(x, EY + 4); g.scale(2.1, 2.1); g.beginPath();
+      g.moveTo(0, 14); g.bezierCurveTo(-30, -6, -14, -30, 0, -14); g.bezierCurveTo(14, -30, 30, -6, 0, 14); g.fill();
+      g.restore(); return;
+    }
+    g.stroke(); g.restore();
+  }
+  function mouth(kind) {
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.shadowBlur = 0;
+    g.translate(256, MY); g.scale(1.55, 1.55); g.translate(-256, -MY);
+    const ell = (rx, ry, fill) => { g.beginPath(); g.ellipse(256, MY, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = fill; g.fill(); };
+    if (kind === 'smile') { g.strokeStyle = GREY; g.lineWidth = 12; g.beginPath(); g.arc(256, MY - 26, 36, Math.PI * .2, Math.PI * .8); g.stroke(); }
+    else if (kind === 'grin') {
+      g.beginPath(); g.moveTo(218, MY - 14); g.quadraticCurveTo(256, MY - 4, 294, MY - 14);
+      g.quadraticCurveTo(290, MY + 30, 256, MY + 30); g.quadraticCurveTo(222, MY + 30, 218, MY - 14); g.closePath();
+      g.fillStyle = '#3a2340'; g.fill();
+      g.save(); g.clip(); g.beginPath(); g.ellipse(256, MY + 28, 26, 16, 0, 0, Math.PI * 2); g.fillStyle = PINK; g.fill(); g.restore();
+    }
+    else if (kind === 'talkMid') { ell(20, 15, '#3a2340'); g.save(); g.beginPath(); g.ellipse(256, MY, 20, 15, 0, 0, Math.PI * 2); g.clip(); g.beginPath(); g.ellipse(256, MY + 14, 15, 9, 0, 0, Math.PI * 2); g.fillStyle = PINK; g.fill(); g.restore(); }
+    else if (kind === 'talkBig') { ell(30, 27, '#3a2340'); g.save(); g.beginPath(); g.ellipse(256, MY, 30, 27, 0, 0, Math.PI * 2); g.clip(); g.beginPath(); g.ellipse(256, MY + 22, 24, 16, 0, 0, Math.PI * 2); g.fillStyle = PINK; g.fill(); g.restore(); }
+    else if (kind === 'o') { ell(17, 20, '#3a2340'); g.strokeStyle = GREY; g.lineWidth = 6; g.stroke(); }
+    else if (kind === 'smallO') { ell(10, 11, GREY); }
+    else if (kind === 'flat') { g.strokeStyle = GREY; g.lineWidth = 11; g.beginPath(); g.moveTo(232, MY); g.lineTo(280, MY); g.stroke(); }
+    g.restore();
+  }
+  let key = '';
+  tex.set = (eyes, m) => {
+    const k = eyes + '|' + m; if (k === key) return; key = k;
+    g.clearRect(0, 0, W, H);
+    eye(256 - EX, eyes, -1); eye(256 + EX, eyes, 1); mouth(m);
+    tex.needsUpdate = true;
+  };
+  tex.set('happy', 'smile');
+  return tex;
+}
+
+// 음성 크기 → 입 모양 (말하는 동안 계속 바뀜)
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function talkMouth(t, base) {
+  const lvl = voiceLevel(t);
+  if (lvl < .07) return base;                         // 쉬는 구간: 표정의 기본 입
+  const h = hash(Math.floor(t * 11));                 // 음절마다 조금씩 다른 입
+  if (lvl > .22 && h < .16) return 'o';
+  if (lvl > .55) return h < .7 ? 'talkBig' : 'grin';
+  if (lvl > .3) return h < .5 ? 'grin' : h < .8 ? 'talkMid' : 'talkBig';
+  return h < .7 ? 'talkMid' : 'smallO';
+}
+// 장면별 표정 [시작, 끝, 눈, 쉴 때 입]
+const EXPRESSIONS = [
+  [0.00, 0.85, 'excited', 'grin'],   // 등장: 신남
+  [1.35, 2.15, 'wink', 'grin'],      // 인사: 윙크
+  [4.90, 5.85, 'happy', 'smallO'],   // "알아볼까요?" : 궁금
+  [20.4, 21.2, 'excited', 'grin'],   // 정리 재등장
+  [21.2, 22.9, 'happy', 'smile'],
+  [22.9, 23.4, 'think', 'flat'],     // 잠깐 생각
+  [24.65, 99, 'heart', 'grin'],      // 마무리: 하트
+];
+function faceAt(t) {
+  const e = EXPRESSIONS.find(x => t >= x[0] && t < x[1]);
+  let eyes = e ? e[2] : 'happy';
+  const base = e ? e[3] : 'smile';
+  if (eyes === 'happy' && ((t + .3) % 3.1) < .13) eyes = 'blink';
+  return [eyes, talkMouth(t, base)];
+}
 
 // ---------- 캐릭터: 로우폴리 헤드폰 로봇 ----------
 function roundedRectShape(w, h, r) {
@@ -354,14 +442,11 @@ function createRobot() {
     M(0x0c1020, { roughness: .25, metalness: .3, flatShading: false }));
   visor.position.set(0, -.02, .84); head.add(visor);
   const face = new THREE.Group(); face.position.set(0, -.02, 1.03); head.add(face);
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x8ff6ff }); mats.push(eyeMat);
-  const eyeGeo = new THREE.TorusGeometry(.17, .045, 6, 18, Math.PI);
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(-.33, .06, 0); face.add(eyeL);
-  const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(.33, .06, 0); face.add(eyeR);
-  const mouthMat = new THREE.MeshBasicMaterial({ color: 0x35435f }); mats.push(mouthMat);
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.12, .035, 6, 14, Math.PI), mouthMat);
-  mouth.rotation.z = Math.PI; mouth.position.set(0, -.16, 0); face.add(mouth);
-  const eyeGlow = makeGlowSprite(0x5fe8ff, 1.6); eyeGlow.material.opacity = .35; eyeGlow.position.z = .05; face.add(eyeGlow); mats.push(eyeGlow.material);
+  const faceTex = createFaceTexture();
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .875),
+    new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, depthWrite: false, toneMapped: false }));
+  mats.push(facePlane.material); face.add(facePlane);
+  const eyeGlow = makeGlowSprite(0x5fe8ff, 1.5); eyeGlow.material.opacity = .22; eyeGlow.position.z = .04; face.add(eyeGlow); mats.push(eyeGlow.material);
 
   // 헤드폰
   const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, .1, 6, 22, Math.PI), blue);
@@ -377,10 +462,10 @@ function createRobot() {
 
   function setOpacity(o) {
     mats.forEach(m => { const tr = o < 1 || m === shadow.material || m === eyeGlow.material; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
-      m.opacity = (m === eyeGlow.material ? .35 : m === shadow.material ? 1 : 1) * o; m.depthWrite = o > .99; });
+      m.opacity = (m === eyeGlow.material ? .22 : m === shadow.material ? 1 : 1) * o; m.depthWrite = o > .99; });
     root.visible = o > .001;
   }
-  return { root, body, head, face, armL, armR, eyeL, eyeR, mouth, chest, setOpacity };
+  return { root, body, head, face, faceTex, armL, armR, chest, setOpacity };
 }
 
 const robot = createRobot();
@@ -458,24 +543,45 @@ scene.add(token);
 
 // ---------- ④ age 상자 (로우폴리 보석 트레이) ----------
 function createAgeBox() {
+  // 육각 보석 상자 + 네온 테두리 + 여닫는 뚜껑 + 로봇 얼굴 같은 값 화면
   const g = new THREE.Group();
-  const mat = flat(0x6f9cf6, { roughness: .3, metalness: .1, emissive: 0x13246b });
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.0, 1.25, 6, 1), mat);
-  body.rotation.y = Math.PI / 6; body.scale.set(1.35, 1, .8); body.position.y = .66; g.add(body);
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.28, .14, 6), flat(0x9cc0ff, { emissive: 0x24408a }));
-  rim.rotation.y = Math.PI / 6; rim.scale.set(1.35, 1, .8); rim.position.y = 1.3; g.add(rim);
-  const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, .02, 6), new THREE.MeshBasicMaterial({ color: 0x1b2e8a }));
-  inner.rotation.y = Math.PI / 6; inner.scale.set(1.35, 1, .8); inner.position.y = 1.37; g.add(inner);
-  // 이름표 "age"
-  const tag = textPlane('age', .62, { w: 512, h: 256, font: '900 150px "Noto Sans KR", sans-serif', color: '#1c2a6b', bg: '#f4f6ff', radius: 60 });
-  tag.position.set(0, 1.62, 1.12); tag.rotation.x = -.12; g.add(tag);
-  // 값 표시 (두 장: 이전/새 값)
+  const S3 = [1.35, 1, .85];
+  const hex = (geo, mat, y) => { const outer = new THREE.Group(); outer.scale.set(...S3); outer.position.y = y;
+    const m = new THREE.Mesh(geo, mat); m.rotation.y = Math.PI / 6; outer.add(m); return [outer, m]; };
+  const bodyGeo = new THREE.CylinderGeometry(1.2, 1.0, 1.3, 6, 1);
+  const [bodyO, body] = hex(bodyGeo, flat(0x4d7fe8, { roughness: .28, metalness: .15, emissive: 0x0d1f5e }), .65); g.add(bodyO);
+  const neon = new THREE.LineBasicMaterial({ color: 0x8ff6ff, transparent: true, opacity: .95, toneMapped: false });
+  body.add(new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeo), neon));
+  // 받침
+  g.add(hex(new THREE.CylinderGeometry(1.05, 1.12, .12, 6), flat(0x2a3f9e, { emissive: 0x0a1446 }), .06)[0]);
+  // 안쪽 빛 (뚜껑이 열리면 보임)
+  const [glowO, innerGlow] = hex(new THREE.CylinderGeometry(1.08, 1.08, .02, 6), new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: .5, toneMapped: false }), 1.28); g.add(glowO);
+  const halo = makeGlowSprite(0x6fe6ff, 2.4); halo.position.y = 1.6; halo.material.opacity = 0; g.add(halo);
+  // 뚜껑 (뒤쪽 모서리 기준으로 열림)
+  const lidPivot = new THREE.Group(); lidPivot.position.set(0, 1.3, -.88); g.add(lidPivot);
+  const lidGeo = new THREE.CylinderGeometry(1.26, 1.24, .16, 6);
+  const [lidO, lid] = hex(lidGeo, flat(0x7fa8ff, { roughness: .25, emissive: 0x1b3a8e }), .08); lidO.position.z = .88; lidPivot.add(lidO);
+  lid.add(new THREE.LineSegments(new THREE.EdgesGeometry(lidGeo), neon));
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .1, 6), flat(0xffd23c, { emissive: 0x6a4500 }));
+  knob.position.set(0, .2, .88); lidPivot.add(knob);
+  // 앞면 값 화면 (로봇 얼굴과 같은 검은 화면)
+  const screen = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRectShape(1.2, .74, .2), { depth: .05, bevelEnabled: false }),
+    new THREE.MeshStandardMaterial({ color: 0x0b0f22, roughness: .25, metalness: .3 }));
+  screen.position.set(0, .66, .83); screen.rotation.x = .11; g.add(screen);
+  // 이름표 "age" (상자 위 앞쪽에 걸린 태그)
+  const tag = textPlane('age', .5, { w: 512, h: 256, font: '900 150px "Noto Sans KR", sans-serif', color: '#1c2a6b', bg: '#f4f6ff', radius: 70 });
+  tag.position.set(-1.0, 1.02, 1.08); tag.rotation.set(-.05, .25, .16); g.add(tag);
+  const string = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  string.position.set(-.86, 1.34, 1.02); string.rotation.z = -.45; g.add(string);
+  // 값: 화면 숫자(A/B) + 상자에 들어가는 토큰(A/B)
   const numOpts = { w: 256, h: 256, font: '900 175px "Black Han Sans", sans-serif', color: ['#fff6a8', '#ffd23c', '#ff9f1a'], stroke: '#20307a', strokeW: 16 };
-  const numA = textPlane('15', 1.0, numOpts), numB = textPlane('16', 1.0, numOpts);
-  g.add(numA, numB);
+  const scrA = textPlane('15', .78, numOpts), scrB = textPlane('16', .78, numOpts);
+  [scrA, scrB].forEach(m => { m.position.set(0, .66, .9); m.rotation.x = .11; g.add(m); });
+  const tokA = textPlane('15', .8, numOpts), tokB = textPlane('16', .8, numOpts);
+  g.add(tokA, tokB);
   const burst = makeGlowSprite(0xffe066, 3); burst.position.set(0, .7, 1.1); burst.material.opacity = 0; g.add(burst);
-  const shadow = blobShadow(3.6); g.add(shadow);
-  return { g, numA, numB, burst };
+  const shadow = blobShadow(3.8); g.add(shadow);
+  return { g, lidPivot, innerGlow, halo, scrA, scrB, tokA, tokB, burst };
 }
 const ageBox = createAgeBox(); scene.add(ageBox.g);
 
@@ -589,10 +695,9 @@ function updateRobot(t) {
   robot.armR.rotation.z = lerp(.32, 2.5 + Math.sin(t * 9) * .35, w);
   robot.armR.rotation.x = lerp(0, -.25, w);
   robot.armL.rotation.z = -.32 - Math.sin(t * 2.2) * .05;
-  // 눈 깜빡임 + 말할 때 입
-  const blink = ((t + .3) % 3.1) < .12 ? .15 : 1;
-  robot.eyeL.scale.y = robot.eyeR.scale.y = blink;
-  robot.mouth.scale.set(1 + lvl * .4, 1 + lvl * 2.2, 1);
+  // 표정 + 말할 때 입 모양
+  const [eyes, mouthShape] = faceAt(t);
+  robot.faceTex.set(eyes, mouthShape);
   robot.chest.material.color.setHSL(.51, 1, .62 + lvl * .25);
 }
 
@@ -638,20 +743,31 @@ function updateAgeBox(t) {
   a.g.position.set(0, lerp(3, 0, easeOut(inP)) + Math.sin(t * 2.2) * .05, 0);
   a.g.rotation.y = Math.sin(t * .9) * .2;
 
-  const FRONT = new THREE.Vector3(0, .62, 1.02);
-  // 15 등장 (14.1~14.7)
-  const n1 = easeOut(seg(t, 14.1, 14.7));
-  // 값 변경 (17.7~18.5): 15 튀어나가고, 16 떨어져 들어감
-  const n1out = easeInOut(seg(t, 17.75, 18.25));
-  const n2 = backOut(seg(t, 18.0, 18.6));
-  a.numA.visible = n1 > 0 && n1out < 1;
-  a.numA.position.set(FRONT.x + n1out * 1.8, lerp(FRONT.y + 2.2, FRONT.y, n1) + n1out * 1.6, FRONT.z + .01);
-  a.numA.material.opacity = Math.min(n1 * 2, 1) * (1 - n1out);
-  a.numA.rotation.z = n1out * -.8; a.numA.scale.setScalar(1 - n1out * .4);
-  a.numB.visible = n2 > 0;
-  a.numB.position.set(FRONT.x, lerp(FRONT.y + 2.4, FRONT.y, n2), FRONT.z + .02);
-  a.numB.material.opacity = clamp(n2 * 2);
-  const pulse = Math.max(0, 1 - Math.abs(t - 18.45) * 2.5) + Math.max(0, 1 - Math.abs(t - 14.65) * 3) * .6;
+  // 뚜껑: 15 넣을 때(13.9~14.9), 16으로 바꿀 때(17.5~18.8) 열림
+  const open = Math.max(seg(t, 13.9, 14.15) * (1 - seg(t, 14.75, 15.0)), seg(t, 17.5, 17.75) * (1 - seg(t, 18.55, 18.8)));
+  a.lidPivot.rotation.x = -easeOut(open) * .85;
+  a.innerGlow.material.opacity = .25 + open * .6;
+  a.halo.material.opacity = open * .55;
+
+  // 토큰 15: 위에서 떨어져 상자 안으로 (앞벽에 가려짐)
+  const in15 = seg(t, 14.1, 14.65);
+  a.tokA.visible = in15 > 0 && in15 < 1;
+  a.tokA.position.set(0, lerp(3.6, .6, in15 * in15), .15); a.tokA.rotation.z = (1 - in15) * .5;
+  // 바꿀 때: 15가 튀어나와 날아가고, 16이 들어감
+  const out15 = seg(t, 17.65, 18.15), in16 = seg(t, 17.95, 18.5);
+  if (out15 > 0 && out15 < 1) {
+    a.tokA.visible = true; a.tokA.material.opacity = 1 - seg(out15, .6, 1);
+    a.tokA.position.set(easeOut(out15) * 2.2, lerp(.8, 3.2, easeOut(out15)), .15); a.tokA.rotation.z = -out15 * 1.4;
+  } else a.tokA.material.opacity = 1;
+  a.tokB.visible = in16 > 0 && in16 < 1;
+  a.tokB.position.set(0, lerp(3.6, .6, in16 * in16), .15); a.tokB.rotation.z = (1 - in16) * -.5;
+
+  // 화면 숫자
+  const show15 = backOut(seg(t, 14.7, 15.1)) * (1 - seg(t, 17.6, 17.8));
+  const show16 = backOut(seg(t, 18.5, 18.9));
+  a.scrA.visible = show15 > 0.001; a.scrA.scale.setScalar(Math.max(.001, show15));
+  a.scrB.visible = show16 > 0.001; a.scrB.scale.setScalar(Math.max(.001, show16));
+  const pulse = Math.max(0, 1 - Math.abs(t - 18.7) * 2.5) + Math.max(0, 1 - Math.abs(t - 14.9) * 3) * .6;
   a.burst.material.opacity = pulse; a.burst.scale.setScalar(2 + pulse * 2.5);
 }
 
