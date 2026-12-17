@@ -395,6 +395,21 @@ function roundedRectShape(w, h, r) {
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
 }
 
+// 로우폴리 면: 다각형 수를 늘리고 꼭짓점을 살짝 흔들어 잘게 깎인 보석 같은 면을 만든다
+function lowpoly(geo, amp = .015) {
+  geo = geo.index ? geo.toNonIndexed() : geo;
+  const p = geo.attributes.position, cache = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const k = x.toFixed(3) + ',' + y.toFixed(3) + ',' + z.toFixed(3);
+    let d = cache.get(k);
+    if (!d) { d = [hash(x * 13.1 + y * 7.7 + z * 3.3), hash(x * 5.3 + y * 11.9 + z * 17.1), hash(x * 9.7 + y * 2.1 + z * 6.6)].map(v => (v - .5) * 2 * amp); cache.set(k, d); }
+    p.setXYZ(i, x + d[0], y + d[1], z + d[2]);
+  }
+  geo.computeVertexNormals(); return geo;
+}
+const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+
 function createRobot() {
   const WHITE = 0xeef1f8, BLUE = 0x2a95f2, DARK = 0x151a2a;
   const mats = [];
@@ -405,16 +420,16 @@ function createRobot() {
   const body = new THREE.Group(); root.add(body);
 
   // 다리
-  const legGeo = new THREE.CylinderGeometry(.27, .24, .62, 7);
-  const footGeo = new THREE.CylinderGeometry(.3, .32, .2, 7);
+  const legGeo = lowpoly(lathe([[0, -.31], [.24, -.31], [.27, -.1], [.28, .12], [.26, .31], [0, .31]], 12), .012);
+  const footGeo = lowpoly(lathe([[0, -.1], [.31, -.1], [.33, -.02], [.3, .07], [.2, .11], [0, .11]], 12), .01);
   [-.3, .3].forEach(x => {
     const leg = new THREE.Mesh(legGeo, white); leg.position.set(x, .42, 0); body.add(leg);
     const foot = new THREE.Mesh(footGeo, white); foot.position.set(x, .1, .04); foot.scale.z = 1.15; body.add(foot);
   });
-  const hip = new THREE.Mesh(new THREE.CylinderGeometry(.5, .45, .14, 8), dark); hip.position.y = .76; body.add(hip);
+  const hip = new THREE.Mesh(lowpoly(new THREE.CylinderGeometry(.5, .45, .14, 14), .008), dark); hip.position.y = .76; body.add(hip);
 
   // 몸통
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.56, .66, .95, 8), white);
+  const torso = new THREE.Mesh(lowpoly(lathe([[0, -.48], [.55, -.47], [.66, -.32], [.69, -.05], [.66, .22], [.56, .42], [.3, .49], [0, .49]], 14), .018), white);
   torso.position.y = 1.28; torso.scale.z = .82; body.add(torso);
   const chest = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRectShape(.36, .14, .06), { depth: .04, bevelEnabled: false }),
     new THREE.MeshBasicMaterial({ color: 0x7ff3ff })); mats.push(chest.material);
@@ -423,17 +438,17 @@ function createRobot() {
   // 팔 (어깨 피벗)
   function arm(side) {
     const pivot = new THREE.Group(); pivot.position.set(side * .68, 1.62, 0);
-    const shoulder = new THREE.Mesh(new THREE.SphereGeometry(.2, 7, 5), dark); pivot.add(shoulder);
-    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .38, 2, 7), white); upper.position.y = -.33; pivot.add(upper);
-    const hand = new THREE.Mesh(new THREE.SphereGeometry(.2, 7, 5), white); hand.position.y = -.72; hand.scale.set(1, .95, .9); pivot.add(hand);
+    const shoulder = new THREE.Mesh(lowpoly(new THREE.SphereGeometry(.2, 10, 8), .01), dark); pivot.add(shoulder);
+    const upper = new THREE.Mesh(lowpoly(new THREE.CapsuleGeometry(.17, .38, 3, 10), .012), white); upper.position.y = -.33; pivot.add(upper);
+    const hand = new THREE.Mesh(lowpoly(new THREE.SphereGeometry(.2, 10, 8), .012), white); hand.position.y = -.72; hand.scale.set(1, .95, .9); pivot.add(hand);
     pivot.rotation.z = side * .32; body.add(pivot); return pivot;
   }
   const armL = arm(-1), armR = arm(1);
 
   // 목 + 머리
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.24, .3, .2, 8), dark); neck.position.y = 1.83; body.add(neck);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.24, .3, .2, 12), dark); neck.position.y = 1.83; body.add(neck);
   const head = new THREE.Group(); head.position.y = 2.62; body.add(head);
-  const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), white);
+  const skull = new THREE.Mesh(lowpoly(new THREE.IcosahedronGeometry(1, 3), .016), white);
   skull.scale.set(1.12, .9, .95); head.add(skull);
 
   // 얼굴 화면
@@ -447,19 +462,19 @@ function createRobot() {
   mats.push(facePlane.material); face.add(facePlane);
 
   // 헤드폰
-  const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, .1, 6, 22, Math.PI), blue);
+  const band = new THREE.Mesh(lowpoly(new THREE.TorusGeometry(1.12, .1, 8, 36, Math.PI), .008), blue);
   band.position.y = .05; band.scale.y = 1.02; head.add(band);
   [-1, 1].forEach(s => {
-    const cup = new THREE.Mesh(new THREE.CylinderGeometry(.38, .42, .34, 8), blue);
+    const cup = new THREE.Mesh(lowpoly(lathe([[0, -.17], [.4, -.17], [.43, -.06], [.43, .06], [.38, .17], [0, .17]], 14), .012), blue);
     cup.rotation.z = Math.PI / 2; cup.position.set(s * 1.13, -.02, 0); head.add(cup);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.24, .3, .16, 8), blue);
+    const cap = new THREE.Mesh(lowpoly(lathe([[0, -.08], [.3, -.08], [.29, .03], [.2, .09], [0, .09]], 12), .01), blue);
     cap.rotation.z = Math.PI / 2; cap.position.set(s * 1.36, -.02, 0); head.add(cap);
   });
 
   const shadow = blobShadow(2.6); root.add(shadow); mats.push(shadow.material);
 
   function setOpacity(o) {
-    mats.forEach(m => { const tr = o < 1 || m === shadow.material; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    mats.forEach(m => { const tr = o < 1 || m === shadow.material || m === facePlane.material; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
       m.opacity = o; m.depthWrite = o > .99; });
     root.visible = o > .001;
   }
