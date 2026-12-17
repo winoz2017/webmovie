@@ -301,20 +301,21 @@ scene.add(dust);
 
 
 // ---------- 표정 (눈 + 입 + 볼터치) : 캐릭터 시트의 표정·말하는 입 모양 ----------
-// eyes : normal(기본) | blink | happy(웃음 ^^) | excited(신남 ><) | wink | surprised(놀람) | sparkle(감탄) | dizzy(이지러움) | sleepy(졸림)
+// eyes : normal(기본) | relax(힐링 ‿‿) | blink | happy(웃음 ^^) | excited(신남 ><) | wink | surprised(놀람) | sparkle(감탄) | dizzy(이지러움) | sleepy(졸림)
 // mouth: smile(닫힘) | smallOpen(작게 열림) | bigOpen(크게 열림) | o(놀람) | flat
 function createFaceTexture() {
   const W = 640, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const INK = '#2a1206', TONGUE = '#ef4f5f';
+  const INK = '#1a0d06', TONGUE = '#ef4f5f';
   const EY = 160, EX = 100, MY = 250, CX = 320;
   const line = (w) => { g.strokeStyle = INK; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; };
   function eye(x, kind, side) {
     g.save(); g.fillStyle = INK; line(18); g.beginPath();
     if (kind === 'normal' || (kind === 'wink' && side < 0)) {
-      g.ellipse(x, EY, 33, 50, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 11, EY - 20, 12, 0, Math.PI * 2); g.fill();
+      g.ellipse(x, EY, 34, 54, 0, 0, Math.PI * 2); g.fill();
+    } else if (kind === 'relax') {
+      g.arc(x, EY - 6, 30, Math.PI * .15, Math.PI * .85); g.stroke();
     } else if (kind === 'surprised') {
       g.arc(x, EY, 38, 0, Math.PI * 2); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 13, EY - 15, 12, 0, Math.PI * 2); g.fill();
@@ -338,7 +339,7 @@ function createFaceTexture() {
   function cheeks() {
     [CX - 190, CX + 190].forEach(x => {
       const gr = g.createRadialGradient(x, MY - 10, 4, x, MY - 10, 44);
-      gr.addColorStop(0, 'rgba(255,80,95,.75)'); gr.addColorStop(1, 'rgba(255,80,95,0)');
+      gr.addColorStop(0, 'rgba(255,70,60,.9)'); gr.addColorStop(.6, 'rgba(255,80,60,.55)'); gr.addColorStop(1, 'rgba(255,80,60,0)');
       g.fillStyle = gr; g.beginPath(); g.ellipse(x, MY - 10, 46, 30, 0, 0, Math.PI * 2); g.fill();
     });
   }
@@ -350,7 +351,7 @@ function createFaceTexture() {
       g.quadraticCurveTo(CX + w * .9, MY + h, CX, MY + h); g.quadraticCurveTo(CX - w * .9, MY + h, CX - w, MY - 8); g.closePath(); g.fill();
       g.save(); g.clip(); g.fillStyle = TONGUE; g.beginPath(); g.ellipse(CX, MY + h, w * .7, h * .55, 0, 0, Math.PI * 2); g.fill(); g.restore();
     };
-    if (kind === 'smile') { g.beginPath(); g.arc(CX, MY - 22, 24, Math.PI * .22, Math.PI * .78); g.stroke(); }
+    if (kind === 'smile') { g.beginPath(); g.arc(CX, MY - 30, 32, Math.PI * .2, Math.PI * .8); g.stroke(); }
     else if (kind === 'smallOpen') dshape(18, 18);
     else if (kind === 'bigOpen') dshape(28, 34);
     else if (kind === 'o') { g.beginPath(); g.ellipse(CX, MY + 4, 15, 19, 0, 0, Math.PI * 2); g.fill(); }
@@ -383,6 +384,7 @@ function createIconTexture() {
       g.bezierCurveTo(10, 130, 50, 30, 128, 80); g.bezierCurveTo(206, 30, 246, 130, 128, 210); g.stroke(); g.fill(); }
     else if (kind === 'sparkle') { g.fillStyle = '#ffd23c'; g.beginPath();
       for (let i = 0; i < 8; i++) { const r = i % 2 ? 26 : 100, a = i * Math.PI / 4 - Math.PI / 2; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); }
+    else if (kind === 'note') { drawNote(g, 128, 128, 190, '#8a5cf0'); }
     else if (kind === 'zz') { g.fillStyle = '#7fd0ff'; g.font = '900 110px "Black Han Sans", sans-serif'; g.fillText('Z', 120, 200); g.font = '900 70px "Black Han Sans", sans-serif'; g.fillText('z', 60, 110); }
     tex.needsUpdate = true;
   };
@@ -402,12 +404,12 @@ function talkMouth(t, base) {
 }
 // 장면별 표정 [시작, 끝, 눈, 쉴 때 입, 머리 위 아이콘]
 const EXPRESSIONS = [
-  [0.00, 0.85, 'excited', 'bigOpen', 'sparkle'], // 등장: 신남
-  [1.35, 2.15, 'wink', 'smile', null],          // 인사: 윙크
+  [0.00, 0.85, 'normal', 'bigOpen', 'sparkle'], // 등장: 신남
+  [1.35, 2.15, 'wink', 'smile', 'note'],        // 인사: 윙크 + 음표
   [4.90, 5.85, 'surprised', 'o', 'question'],   // "알아볼까요?" : 궁금
-  [20.4, 21.2, 'sparkle', 'bigOpen', 'sparkle'],// 정리 재등장: 감탄
-  [22.9, 23.4, 'normal', 'flat', 'dots'],       // 생각 중
-  [24.65, 99, 'happy', 'smile', 'heart'],       // 마무리: 좋아함
+  [20.4, 21.2, 'happy', 'bigOpen', 'sparkle'],  // 정리 재등장: 웃음
+  [22.9, 23.4, 'relax', 'smile', 'dots'],       // 생각 중
+  [24.65, 99, 'relax', 'smile', 'heart'],       // 마무리: 감동
 ];
 function faceAt(t) {
   const e = EXPRESSIONS.find(x => t >= x[0] && t < x[1]);
@@ -427,92 +429,112 @@ function roundedRectShape(w, h, r) {
   s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
 }
 
-// ---------- 캐릭터: 주황 뾰족 솜뭉치 (W1.2 · H1.0 · D0.8) ----------
-function spikyGeometry() {
-  // 앞에서 보면 테두리를 따라 둥근 가시가 둘러싼 실루엣 (얼굴 쪽은 매끈)
-  const geo = new THREE.SphereGeometry(1, 96, 72), p = geo.attributes.position, v = new THREE.Vector3();
-  const spikes = [];
-  const ring = (n, tiltZ, amp, sig, off) => {
-    for (let i = 0; i < n; i++) {
-      const a = off + i * Math.PI * 2 / n, d = new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
-      d.z = tiltZ; d.normalize();
-      if (d.y < -.62 || (d.y > .9 && Math.abs(d.x) < .3)) continue;   // 발·새싹 자리 비움
-      spikes.push([d, amp, sig]);
-    }
-  };
-  ring(14, 0, .36, .15, Math.PI / 2 + .22);   // 정면 실루엣 링
-  ring(11, -1.0, .28, .15, .3);                  // 뒤쪽 링
-  ring(7, -2.4, .2, .15, .1);                 // 뒷면 가운데 작은 혹
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).normalize();
-    let bump = 0;
-    for (const [d, amp, sig] of spikes) { const c = v.dot(d); if (c > .86) { const a = Math.acos(Math.min(1, c)); bump = Math.max(bump, amp * Math.exp(-(a * a) / (2 * sig * sig))); } }
-    v.multiplyScalar(1 + bump); p.setXYZ(i, v.x, v.y, v.z);
-  }
-  geo.computeVertexNormals(); return geo;
-}
-function taperedTube(points, r0, r1, seg = 40, radial = 12) {
+// ---------- 캐릭터: 주황 말랑이 + 보라 헤드폰 (음악 노트) ----------
+function taperedTube(points, r0, r1, seg = 40, radial = 16) {
   const curve = new THREE.CatmullRomCurve3(points.map(q => new THREE.Vector3(...q)));
   const geo = new THREE.TubeGeometry(curve, seg, 1, radial, false), p = geo.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i <= seg; i++) {
     const c = curve.getPointAt(i / seg), r = lerp(r0, r1, i / seg);
     for (let j = 0; j <= radial; j++) { const k = i * (radial + 1) + j; v.fromBufferAttribute(p, k).sub(c).multiplyScalar(r).add(c); p.setXYZ(k, v.x, v.y, v.z); }
   }
-  geo.computeVertexNormals(); return geo;
+  geo.computeVertexNormals(); return { geo, end: curve.getPointAt(1) };
+}
+function drawNote(g, cx, cy, s, color) {
+  // 두 음표를 빔으로 이은 ♫
+  g.save(); g.fillStyle = color; g.strokeStyle = color; g.lineCap = 'butt';
+  const L = { x: cx - .3 * s, y: cy + .3 * s }, R = { x: cx + .3 * s, y: cy + .2 * s };
+  [L, R].forEach(h => { g.beginPath(); g.ellipse(h.x, h.y, .17 * s, .13 * s, -.45, 0, Math.PI * 2); g.fill(); });
+  const sw = .075 * s, top = [cy - .38 * s, cy - .48 * s];
+  g.lineWidth = sw;
+  g.beginPath(); g.moveTo(L.x + .14 * s, L.y - .04 * s); g.lineTo(L.x + .14 * s, top[0]); g.stroke();
+  g.beginPath(); g.moveTo(R.x + .14 * s, R.y - .04 * s); g.lineTo(R.x + .14 * s, top[1]); g.stroke();
+  g.beginPath(); g.moveTo(L.x + .14 * s - sw / 2, top[0] + .07 * s); g.lineTo(R.x + .14 * s + sw / 2, top[1] + .07 * s);
+  g.lineTo(R.x + .14 * s + sw / 2, top[1] - .06 * s); g.lineTo(L.x + .14 * s - sw / 2, top[0] - .06 * s); g.closePath(); g.fill();
+  g.restore();
 }
 
-function createRobot() {   // (이름은 그대로 두고 캐릭터만 교체)
-  const SC = 1.22, RX = 1.12, RY = .98, RZ = .82;
+function createRobot() {   // (변수 이름은 그대로, 캐릭터만 교체)
+  const SC = 1.3, RZ = .86;
   const mats = [];
-  const fur = new THREE.MeshPhysicalMaterial({ color: 0xff7a0a, emissive: 0x5a2000, roughness: .55, sheen: 1, sheenRoughness: .4, sheenColor: new THREE.Color(0xffd08a) });
-  mats.push(fur);
+  const keep = (m) => { mats.push(m); return m; };
+  const skin = keep(new THREE.MeshPhysicalMaterial({ color: 0xff9612, emissive: 0xa84300, emissiveIntensity: .7, roughness: .38, clearcoat: .35, clearcoatRoughness: .4, sheen: .6, sheenColor: new THREE.Color(0xffd27a) }));
+  const purple = keep(new THREE.MeshPhysicalMaterial({ color: 0x7a4ee0, roughness: .35, clearcoat: .5 }));
+  const whiteM = keep(new THREE.MeshPhysicalMaterial({ color: 0xf6f3ff, roughness: .3, clearcoat: .5 }));
+
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
 
-  // 발 (작고 둥근 발 4개)
-  const footGeo = new THREE.SphereGeometry(.19, 20, 14);
-  [[-.5, .32], [.5, .32], [-.3, -.25], [.3, -.25]].forEach(([x, z]) => {
-    const f = new THREE.Mesh(footGeo, fur); f.position.set(x, .15, z); f.scale.set(1, .75, 1.1); body.add(f);
+  // 바닥의 빛나는 링
+  const ringMat = keep(new THREE.MeshBasicMaterial({ color: 0xd9c8ff, transparent: true, opacity: .85, toneMapped: false }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, .035, 8, 64), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = .04; root.add(ring);
+  const ringGlow = makeGlowSprite(0xb89cff, 4.2); ringGlow.material.opacity = .35; ringGlow.position.y = .1; ringGlow.scale.set(4.2, 1.2, 1); root.add(ringGlow); mats.push(ringGlow.material);
+
+  // 몸 = 머리: 아래가 넓은 말랑한 찹쌀떡 모양
+  const head = new THREE.Group(); head.position.y = .78 * SC + .12; head.scale.setScalar(SC); body.add(head);
+  const profile = [[0, -.78], [.5, -.77], [.84, -.66], [1.04, -.42], [1.1, -.12], [1.06, .18], [.92, .46], [.68, .7], [.38, .85], [0, .9]];
+  const blob = new THREE.Mesh(new THREE.LatheGeometry(profile.map(([x, y]) => new THREE.Vector2(x, y)), 72), skin);
+  blob.scale.z = RZ; head.add(blob);
+  const RX = 1.1;   // 얼굴 곡면 계산용(근사 타원)
+
+  // 머리 위 굵은 새싹
+  const tuft = new THREE.Group(); tuft.position.set(-.05, .78, 0); head.add(tuft);
+  const tt = taperedTube([[0, -.1, 0], [-.02, .2, 0], [.06, .44, 0], [.24, .58, 0], [.42, .54, 0]], .2, .12);
+  tuft.add(new THREE.Mesh(tt.geo, skin));
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(.12, 20, 14), skin); tip.position.copy(tt.end); tuft.add(tip);
+
+  // 헤드폰: 보라 밴드 + 흰 테두리 귀덮개 + 음악 노트
+  const band = new THREE.Mesh(new THREE.TorusGeometry(1.12, .1, 14, 48, Math.PI), purple);
+  band.position.set(0, .02, -.12); band.rotation.x = -.18; band.scale.set(1.0, .86, 1); head.add(band);
+  const noteTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    const gr = g.createRadialGradient(110, 100, 10, 128, 128, 128); gr.addColorStop(0, '#a77cff'); gr.addColorStop(1, '#6a3fd6');
+    g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 128, 0, Math.PI * 2); g.fill();
+    drawNote(g, 128, 132, 150, '#ffffff');
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  [-1, 1].forEach(s => {
+    const cup = new THREE.Group(); cup.position.set(s * 1.07, -.08, -.02); cup.rotation.z = s * -Math.PI / 2; head.add(cup);
+    cup.add(new THREE.Mesh(new THREE.CylinderGeometry(.4, .42, .3, 40), purple));
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.34, .07, 14, 40), whiteM); rim.rotation.x = Math.PI / 2; rim.position.y = .16; cup.add(rim);
+    const capM = keep(new THREE.MeshBasicMaterial({ map: noteTex, toneMapped: false }));
+    const cap = new THREE.Mesh(new THREE.CircleGeometry(.29, 40), capM); cap.rotation.x = -Math.PI / 2; cap.position.y = .162;
+    cap.rotation.z = s > 0 ? Math.PI / 2 : -Math.PI / 2; cup.add(cap);
   });
 
-  // 몸 = 머리 (말할 때 기울고 통통 튐)
-  const head = new THREE.Group(); head.position.y = RY * SC + .06; head.scale.setScalar(SC); body.add(head);
-  const puff = new THREE.Mesh(spikyGeometry(), fur); puff.scale.set(RX, RY, RZ); head.add(puff);
-
-  // 머리 위 말린 새싹
-  const tuft = new THREE.Group(); tuft.position.y = RY * .9; head.add(tuft);
-  tuft.add(new THREE.Mesh(taperedTube([[0, -.05, 0], [-.02, .2, 0], [.06, .42, 0], [.24, .5, 0], [.36, .4, 0], [.3, .3, 0]], .11, .05), fur));
-
   // 얼굴: 몸 앞면 곡면을 따라 휘어진 투명 판
-  const VY = -.06;
+  const VY = -.1;
   const bent = (w, h, off) => {
     const geo = new THREE.PlaneGeometry(w, h, 36, 22), p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i) + VY;
-      p.setZ(i, RZ * Math.sqrt(Math.max(.04, 1 - (x / RX) ** 2 - (y / RY) ** 2)) + off);
+      // 프로필 곡선에서 높이 y의 반지름을 구해 앞면 z를 계산
+      let k = 0; while (k < profile.length - 2 && profile[k + 1][1] < y) k++;
+      const [r0, y0] = profile[k], [r1, y1] = profile[k + 1], R = lerp(r0, r1, clamp((y - y0) / (y1 - y0)));
+      p.setZ(i, RZ * Math.sqrt(Math.max(.02, R * R - x * x)) + off);
     }
     geo.computeVertexNormals(); return geo;
   };
   const face = new THREE.Group(); face.position.y = VY; head.add(face);
   const faceTex = createFaceTexture();
-  const facePlane = new THREE.Mesh(bent(1.44, .9, .012),
+  const facePlane = new THREE.Mesh(bent(1.44, .9, .015),
     new THREE.MeshBasicMaterial({ map: faceTex, transparent: true, depthWrite: false, toneMapped: false }));
   mats.push(facePlane.material); face.add(facePlane);
 
   // 감정 아이콘
   const iconTex = createIconTexture();
   const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex, transparent: true, depthWrite: false, toneMapped: false }));
-  icon.position.set(.92, 1.0, .3); head.add(icon); mats.push(icon.material);
+  icon.position.set(1.0, 1.0, .3); head.add(icon); mats.push(icon.material);
 
-  const shadow = blobShadow(3.2); root.add(shadow); mats.push(shadow.material);
-
+  const shadow = blobShadow(3.0); root.add(shadow); mats.push(shadow.material);
+  const alwaysT = new Set([shadow.material, facePlane.material, icon.material, ringMat, ringGlow.material]);
   function setOpacity(o) {
-    mats.forEach(m => { const tr = o < 1 || m === shadow.material || m === facePlane.material || m === icon.material;
+    mats.forEach(m => { const tr = o < 1 || alwaysT.has(m);
       if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
-      m.opacity = o; m.depthWrite = o > .99 && m !== facePlane.material && m !== icon.material && m !== shadow.material; });
+      m.opacity = m === ringMat ? .85 * o : m === ringGlow.material ? .35 * o : o;
+      m.depthWrite = o > .99 && !alwaysT.has(m); });
     root.visible = o > .001;
   }
-  return { root, body, head, puff, tuft, face, faceTex, icon, iconTex, SC, setOpacity };
+  return { root, body, head, tuft, face, faceTex, icon, iconTex, SC, setOpacity };
 }
 
 const robot = createRobot();
