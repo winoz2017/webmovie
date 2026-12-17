@@ -1,0 +1,12 @@
+{
+  "videos": [
+    {
+      "slug": "01-variable",
+      "title": "Python 교육 쇼츠 ① 변수 편",
+      "description": "변수는 값을 담는 상자! 데이터를 기억하는 이름 · 25.8초",
+      "path": "videos/01-variable/",
+      "poster": "videos/01-variable/poster.png",
+      "download": "dist/01-variable.html"
+    }
+  ]
+}
